@@ -17,6 +17,7 @@ FEED = ROOT / 'catalogo/familia/v1/jogos.json'
 PREFIX = 'https://vcdevelopstudio.github.io/tico-e-lili-legal/'
 BRASIL = 'com.engvcdevelop.ticoelilibrasil'
 CRISTAL = 'com.engvcdevelop.ticoelili.cristalarcoiris'
+MAR = 'com.engvcdevelop.ticoelilimar'
 
 
 def refresh_module():
@@ -32,11 +33,11 @@ class FamiliaCatalogTest(unittest.TestCase):
         self.assertLessEqual(len(raw), 65536)
         return json.loads(raw)
 
-    def test_offers_cristal_and_fauna_flora_in_production_with_purchase_disclosure(self):
+    def test_offers_cristal_fauna_flora_and_mar_in_production_with_purchase_disclosure(self):
         feed = self.feed()
         self.assertEqual(feed['schema_version'], 1)
         self.assertIs(type(feed['revision']), int)
-        self.assertEqual([g['package_id'] for g in feed['games']], [CRISTAL, BRASIL])
+        self.assertEqual([g['package_id'] for g in feed['games']], [CRISTAL, BRASIL, MAR])
         self.assertNotIn('com.engvcdevelop.ticoelili.folclore', {g['package_id'] for g in feed['games']})
         for game in feed['games']:
             self.assertIs(game['enabled'], True)
