@@ -32,6 +32,7 @@ def public_files():
         'catalogo/v1/jogos.json',
         'catalogo/mar/v1/jogos.json',
         'catalogo/familia/v1/jogos.json',
+        'catalogo/familia/v2/jogos.json',
         'catalogo/v1/icons/cristal-arco-iris-v2.png',
         'catalogo/v1/icons/fauna-flora-brasil-v1.png',
         'catalogo/v1/icons/misterios-do-mar-v1.png',

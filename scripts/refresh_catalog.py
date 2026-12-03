@@ -1,8 +1,12 @@
 """Refresh the deployed metadata of a curated feed; keep its offers unchanged.
 
 The workflow runs this before tests and packaging, not on clients, once per
-renewed feed (Mar and the family feed). The source feed is a curated seed;
+renewed feed (Mar and the family feeds). The source feed is a curated seed;
 revision/valid_until in the deployed artifact are renewed.
+
+Each feed has its own validity, one hour below the max_ttl of the apps that read it
+(clock margin): Mar and family v1 serve installed apps with max_ttl 86400 (23 h);
+family v2 serves apps with max_ttl 604800 (7 days minus 1 h).
 """
 import argparse
 import json
@@ -13,7 +17,14 @@ from urllib.request import urlopen
 
 MAX_REVISION = 2**31 - 1
 SITE = 'https://vcdevelopstudio.github.io/tico-e-lili-legal/'
-RENEWED_FEEDS = ('catalogo/mar/v1/jogos.json', 'catalogo/familia/v1/jogos.json')
+DEFAULT_VALIDITY = timedelta(hours=23)
+MAX_VALIDITY = timedelta(days=7) - timedelta(hours=1)
+VALIDITY = {
+    'catalogo/mar/v1/jogos.json': DEFAULT_VALIDITY,
+    'catalogo/familia/v1/jogos.json': DEFAULT_VALIDITY,
+    'catalogo/familia/v2/jogos.json': MAX_VALIDITY,
+}
+RENEWED_FEEDS = tuple(VALIDITY)
 PUBLIC = SITE + RENEWED_FEEDS[0]
 
 
@@ -25,13 +36,23 @@ def public_url(path):
     return SITE + relative
 
 
+def validity_for(path):
+    """Validity of a renewed feed; unknown paths are refused, never guessed."""
+    relative = Path(path).as_posix()
+    if relative not in VALIDITY:
+        raise ValueError(f'Not a renewed feed: {relative}')
+    return VALIDITY[relative]
+
+
 def valid_revision(value):
     if type(value) is not int or not 0 <= value < MAX_REVISION:
         raise ValueError('Revision must be a non-negative integer below the increment limit')
     return value
 
 
-def refresh(path, now=None, previous_revision=0):
+def refresh(path, now=None, previous_revision=0, validity=DEFAULT_VALIDITY):
+    if not timedelta(hours=1) <= validity <= MAX_VALIDITY:
+        raise ValueError('Validity must be between 1 hour and 7 days minus 1 hour')
     path = Path(path)
     document = json.loads(path.read_text(encoding='utf-8'))
     now = now or datetime.now(timezone.utc)
@@ -42,7 +63,7 @@ def refresh(path, now=None, previous_revision=0):
     if revision > MAX_REVISION:
         raise ValueError('Revision would exceed supported range')
     document['revision'] = revision
-    document['valid_until'] = (now.astimezone(timezone.utc) + timedelta(hours=23)).strftime('%Y-%m-%dT%H:%M:%SZ')
+    document['valid_until'] = (now.astimezone(timezone.utc) + validity).strftime('%Y-%m-%dT%H:%M:%SZ')
     content = json.dumps(document, ensure_ascii=False, indent=2) + '\n'
     if len(content.encode('utf-8')) > 65536:
         raise ValueError('Feed exceeds the client byte limit')
@@ -71,5 +92,6 @@ if __name__ == '__main__':
     parser.add_argument('--bootstrap', action='store_true', help='Allow HTTP 404 only for an explicit first publication')
     args = parser.parse_args()
     url = public_url(args.path)
-    result = refresh(args.path, previous_revision=published_revision(url, allow_bootstrap=args.bootstrap))
+    result = refresh(args.path, previous_revision=published_revision(url, allow_bootstrap=args.bootstrap),
+                     validity=validity_for(args.path))
     print(f"{args.path} revision {result['revision']}; valid until {result['valid_until']}")
