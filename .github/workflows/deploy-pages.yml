@@ -15,6 +15,11 @@ on:
         required: false
         type: boolean
         default: false
+      bootstrap_familia_v2_catalog:
+        description: Allow first publication of the family feed v2 (7 days) if it returns HTTP 404
+        required: false
+        type: boolean
+        default: false
   schedule:
     - cron: '17 */6 * * *'
 
@@ -52,6 +57,15 @@ jobs:
             python3 scripts/refresh_catalog.py catalogo/familia/v1/jogos.json --bootstrap
           else
             python3 scripts/refresh_catalog.py catalogo/familia/v1/jogos.json
+          fi
+      - name: Renew family catalog v2 metadata (7 days)
+        env:
+          BOOTSTRAP_FAMILIA_V2_CATALOG: ${{ github.event_name == 'workflow_dispatch' && inputs.bootstrap_familia_v2_catalog }}
+        run: |
+          if [ "$BOOTSTRAP_FAMILIA_V2_CATALOG" = "true" ]; then
+            python3 scripts/refresh_catalog.py catalogo/familia/v2/jogos.json --bootstrap
+          else
+            python3 scripts/refresh_catalog.py catalogo/familia/v2/jogos.json
           fi
       - name: Test site
         run: python3 -m unittest discover -s tests -v

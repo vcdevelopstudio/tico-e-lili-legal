@@ -1,0 +1,19 @@
+name: Watch family catalog v2
+
+# Fails when the published family feed v2 has 2 days or less left.
+# GitHub emails failed scheduled runs to whoever last changed this cron.
+on:
+  schedule:
+    - cron: '41 11 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check family catalog v2 validity
+        run: python3 scripts/watch_catalog.py
