@@ -23,7 +23,7 @@ class SaboresLegalTest(unittest.TestCase):
                     self.assertIn(data['title'], text)
                     self.assertIn(data['updated'], text)
                     self.assertIn('Tico e Lili: Sabores do Brasil', text)
-                    self.assertEqual(sum(tag == 'h2' for tag, _ in page.tags), 9)
+                    self.assertEqual(sum(tag == 'h2' for tag, _ in page.tags), len(data['sections']))
                     for section in data['sections']:
                         self.assertIn(section['body'], text)
                     self.assertFalse(any(tag == 'script' for tag, _ in page.tags))
@@ -48,7 +48,7 @@ class SaboresLegalTest(unittest.TestCase):
                         else:
                             self.assertTrue((path.parent / url.path).is_file(), ref)
 
-    def test_final_model_prices_and_no_inherited_sdk_claims(self):
+    def test_commercial_version_0_9_0_without_price_or_claims_from_other_games(self):
         for lang in LANGUAGES:
             terms = json.loads((ROOT / 'data/sabores_terms_of_use.json').read_text(encoding='utf-8'))[lang]
             privacy = json.loads((ROOT / 'data/sabores_privacy_policy.json').read_text(encoding='utf-8'))[lang]
@@ -58,10 +58,12 @@ class SaboresLegalTest(unittest.TestCase):
             # O preço não foi decidido: nenhum valor pode aparecer.
             for moeda in ['US$', 'R$']:
                 self.assertNotIn(moeda, combined)
-            for outro_jogo in ['Espaço', 'Space', 'Espacio', 'espacial', 'foguete', 'rocket']:
+            for outro_jogo in ['Espaço', 'Space', 'Espacio', 'espacial', 'foguete', 'rocket', 'ticoeliliespaco']:
                 self.assertNotIn(outro_jogo, combined)
-            for unverified in ['9.1.0', '3.3.0', 'DataTransport', 'PLAY_BILLING_LIBRARY',
-                               'allowBackup=false', 'US-003', 'C:/', 'C:\\']:
-                self.assertNotIn(unverified, combined)
+            # O jogo não tem catálogo "Mais jogos".
+            for ausente in ['Mais jogos', 'More games', 'Más juegos', 'catálogo', 'catalog', 'C:/', 'C:\\']:
+                self.assertNotIn(ausente, combined)
+            for declarado in ['com.vcdevelopstudio.ticoelilisabores', '0.9.0', '3.3.0', '9.1.0', 'DataTransport']:
+                self.assertIn(declarado, combined)
             self.assertEqual([s['id'] for s in privacy['sections']],
-                             ['scope', 'children', 'local', 'billing', 'offline', 'deletion', 'support', 'website', 'security'])
+                             ['scope', 'children', 'local', 'billing', 'diagnostics', 'offline', 'deletion', 'support', 'website', 'security'])
