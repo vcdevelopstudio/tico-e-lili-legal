@@ -28,6 +28,10 @@ def public_files():
         files.extend(ROOT / 'profissoes' / folder / name
                      for name in ['privacy-policy.html', 'terms-of-use.html'])
     files.append(ROOT / 'profissoes/assets/legal.css')
+    for folder in ['', 'en', 'es']:
+        files.extend(ROOT / 'dinossauros' / folder / name
+                     for name in ['privacy-policy.html', 'terms-of-use.html'])
+    files.append(ROOT / 'dinossauros/assets/legal.css')
     files.extend(ROOT / name for name in [
         'catalogo/v1/jogos.json',
         'catalogo/mar/v1/jogos.json',
