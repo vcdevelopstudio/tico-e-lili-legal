@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / 'cristal-arco-iris'
 PUBLIC = 'https://vcdevelopstudio.github.io/tico-e-lili-legal/cristal-arco-iris/'
-BRAND = 'Tico e Lili: Cristal Arco-Íris'
+BRAND = {'pt-BR': 'Tico e Lili: Cristal Arco-Íris', 'en-US': 'Tico and Lili: Rainbow Crystal', 'es-ES': 'Tico y Lili: Cristal Arcoíris'}  # str (one name) or name per language
 LANGUAGES = {'pt-BR': '', 'en-US': 'en', 'es-ES': 'es'}
 LABELS = {'pt-BR': ('Português', 'br', 'Pular para o conteúdo', 'Idioma', 'Documentos legais'),
           'en-US': ('English', 'us', 'Skip to content', 'Language', 'Legal documents'),
@@ -51,13 +51,14 @@ def generate():
                     f'        <section id="{escape(section["id"], quote=True)}">',
                     f'          <h2>{escape(section["title"])}</h2>',
                     f'          <p>{escape(section["body"])}</p>', *links, '        </section>']))
+            brand = BRAND if isinstance(BRAND, str) else BRAND[lang]
             _, _, skip, language_label, nav_label = LABELS[lang]
             html = '\n'.join([
                 '<!doctype html>', f'<html lang="{lang}">', '  <head>',
                 '    <meta charset="utf-8">',
                 '    <meta name="viewport" content="width=device-width, initial-scale=1">',
-                f'    <meta name="description" content="{title} — {BRAND}.">',
-                f'    <title>{title} | {BRAND}</title>',
+                f'    <meta name="description" content="{title} — {brand}.">',
+                f'    <title>{title} | {brand}</title>',
                 f'    <link rel="canonical" href="{PUBLIC}{relative}">', *alternates,
                 f'    <link rel="alternate" hreflang="x-default" href="{PUBLIC}{file}">',
                 f'    <link rel="stylesheet" href="{root_prefix}assets/site.css">',
@@ -66,7 +67,7 @@ def generate():
                 f'    <a class="skip-link" href="#document-content">{skip}</a>',
                 '    <header class="site-header">',
                 '      <p class="eyebrow">VC Develop Studio</p>',
-                f'      <p class="game-name">{BRAND}</p>',
+                f'      <p class="game-name">{brand}</p>',
                 f'      <nav class="language-switcher" aria-label="{language_label}">',
                 *switches, '      </nav>',
                 f'      <nav class="document-nav" aria-label="{nav_label}">',

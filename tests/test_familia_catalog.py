@@ -70,10 +70,11 @@ class FamiliaCatalogTest(unittest.TestCase):
         mar = json.loads((ROOT / 'catalogo/mar/v1/jogos.json').read_bytes())
         same = lambda game: {k: v for k, v in game.items() if k != 'listing'}
         self.assertEqual(same(feed['games'][0]), same(mar['games'][0]))
-        self.assertEqual({k: v['title'] for k, v in feed['games'][0]['listing'].items()},
-                         {k: v['title'] for k, v in mar['games'][0]['listing'].items()})
-        brasil = feed['games'][1]
-        self.assertEqual(brasil['listing']['pt-BR']['title'], 'Tico e Lili: Descobrindo a Fauna e Flora do Brasil')
+        names = [{k: v['title'] for k, v in game['listing'].items()} for game in feed['games']]
+        self.assertEqual(names, [
+            {'pt-BR': 'Tico e Lili: Cristal Arco-Íris', 'en-US': 'Tico and Lili: Rainbow Crystal', 'es-ES': 'Tico y Lili: Cristal Arcoíris'},
+            {'pt-BR': 'Tico e Lili: Animais do Brasil', 'en-US': 'Tico and Lili: Brazil Animals', 'es-ES': 'Tico y Lili: Fauna de Brasil'},
+            {'pt-BR': 'Tico e Lili: Animais do Mar', 'en-US': 'Tico and Lili: Ocean Animals', 'es-ES': 'Tico y Lili: Animales del Mar'}])
         policy = (ROOT / 'fauna-flora-brasil/privacy-policy.html').read_text(encoding='utf-8')
         self.assertIn('As fases 1 a 3 são gratuitas', policy)
         self.assertIn('fases 4 a 10', policy)

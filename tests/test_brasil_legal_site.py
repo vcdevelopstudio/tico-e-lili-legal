@@ -42,7 +42,7 @@ class BrasilLegalSiteTest(unittest.TestCase):
                     content = " ".join(page.text)
                     self.assertIn("vcdevelopstudio@gmail.com", content)
                     self.assertIn("VC Develop Studio", content)
-                    self.assertIn("Tico e Lili — Descobrindo a Fauna e Flora do Brasil", content)
+                    self.assertIn({'pt-BR': 'Tico e Lili: Animais do Brasil', 'en-US': 'Tico and Lili: Brazil Animals', 'es-ES': 'Tico y Lili: Fauna de Brasil'}[language], content)
                     self.assertNotIn("A proposta de atendimento", content)
                     self.assertNotIn("The proposed support practice", content)
                     self.assertNotIn("La práctica de soporte propuesta", content)
