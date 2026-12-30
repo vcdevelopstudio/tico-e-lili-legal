@@ -1,4 +1,4 @@
-# Documentos legais de Tico e Lili: Mistérios do Fundo do Mar
+# Documentos legais de Tico e Lili: Animais do Mar
 
 Atualizados em 12/10/2026 para a versão comercial 0.1.0, código 5,
 preparada para teste fechado. A integração implementada usa

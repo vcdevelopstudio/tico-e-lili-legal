@@ -54,26 +54,32 @@ class FamiliaCatalogTest(unittest.TestCase):
 
     def test_cards_are_short_do_not_repeat_the_title_and_keep_the_purchase_rule(self):
         # Pedido do responsável (12/11): a frase do cartão estava grande e repetia o nome.
-        purchase = {'pt-BR': ('Fases 1 a 3 grátis', 'compra única libera as fases 4 a 10'),
-                    'en-US': ('Stages 1–3 free', 'one-time purchase unlocks stages 4–10'),
-                    'es-ES': ('Fases 1 a 3 gratis', 'compra única desbloquea las fases 4 a 10')}
-        for game in self.feed()['games']:
-            for language, copy in game['listing'].items():
+        # Pedido de 30/12: um molde único, uma frase do que a criança faz e sempre a mesma frase de preço.
+        price = {'pt-BR': 'Fases 1 a 3 grátis. Compra única libera as fases 4 a 10.', 'en-US': 'Stages 1–3 free. One-time purchase unlocks stages 4–10.', 'es-ES': 'Fases 1 a 3 gratis. Una compra única desbloquea las fases 4 a 10.'}
+        for language, sentence in price.items():
+            actions = []
+            for game in self.feed()['games']:
+                copy = game['listing'][language]
                 self.assertNotIn(copy['title'], copy['description'])
-                self.assertNotIn('Tico e Lili', copy['description'])
+                self.assertNotRegex(copy['description'], 'Tico (e|and|y) Lili')
                 self.assertLessEqual(len(copy['description']), 110)
-                for part in purchase[language]:
-                    self.assertIn(part, copy['description'])
+                self.assertTrue(copy['description'].endswith('. ' + sentence))
+                action = copy['description'].removesuffix(' ' + sentence)
+                self.assertEqual(action.count('.'), 1, action)
+                self.assertLessEqual(len(action), 60)
+                actions.append(len(action))
+            self.assertLessEqual(max(actions) - min(actions), 10, language)
 
     def test_offers_match_mar_identity_and_brasil_legal_page(self):
         feed = self.feed()
         mar = json.loads((ROOT / 'catalogo/mar/v1/jogos.json').read_bytes())
         same = lambda game: {k: v for k, v in game.items() if k != 'listing'}
         self.assertEqual(same(feed['games'][0]), same(mar['games'][0]))
-        self.assertEqual({k: v['title'] for k, v in feed['games'][0]['listing'].items()},
-                         {k: v['title'] for k, v in mar['games'][0]['listing'].items()})
-        brasil = feed['games'][1]
-        self.assertEqual(brasil['listing']['pt-BR']['title'], 'Tico e Lili: Descobrindo a Fauna e Flora do Brasil')
+        names = [{k: v['title'] for k, v in game['listing'].items()} for game in feed['games']]
+        self.assertEqual(names, [
+            {'pt-BR': 'Tico e Lili: Cristal Arco-Íris', 'en-US': 'Tico and Lili: Rainbow Crystal', 'es-ES': 'Tico y Lili: Cristal Arcoíris'},
+            {'pt-BR': 'Tico e Lili: Animais do Brasil', 'en-US': 'Tico and Lili: Brazil Animals', 'es-ES': 'Tico y Lili: Fauna de Brasil'},
+            {'pt-BR': 'Tico e Lili: Animais do Mar', 'en-US': 'Tico and Lili: Ocean Animals', 'es-ES': 'Tico y Lili: Animales del Mar'}])
         policy = (ROOT / 'fauna-flora-brasil/privacy-policy.html').read_text(encoding='utf-8')
         self.assertIn('As fases 1 a 3 são gratuitas', policy)
         self.assertIn('fases 4 a 10', policy)

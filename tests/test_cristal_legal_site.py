@@ -51,7 +51,7 @@ class CristalLegalSiteTest(unittest.TestCase):
                     self.assertIn(("a", {"href": "mailto:vcdevelopstudio@gmail.com"}), page.tags)
                     self.assertIn("vcdevelopstudio@gmail.com", content)
                     self.assertIn("VC Develop Studio", content)
-                    self.assertIn("Tico e Lili: Cristal Arco-Íris", content)
+                    self.assertIn({'pt-BR': 'Tico e Lili: Cristal Arco-Íris', 'en-US': 'Tico and Lili: Rainbow Crystal', 'es-ES': 'Tico y Lili: Cristal Arcoíris'}[language], content)
                     self.assertNotIn("A proposta de atendimento", content)
                     self.assertNotIn("The proposed support practice", content)
                     self.assertNotIn("La práctica de soporte propuesta", content)
