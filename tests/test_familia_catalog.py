@@ -54,16 +54,21 @@ class FamiliaCatalogTest(unittest.TestCase):
 
     def test_cards_are_short_do_not_repeat_the_title_and_keep_the_purchase_rule(self):
         # Pedido do responsável (12/11): a frase do cartão estava grande e repetia o nome.
-        purchase = {'pt-BR': ('Fases 1 a 3 grátis', 'compra única libera as fases 4 a 10'),
-                    'en-US': ('Stages 1–3 free', 'one-time purchase unlocks stages 4–10'),
-                    'es-ES': ('Fases 1 a 3 gratis', 'compra única desbloquea las fases 4 a 10')}
-        for game in self.feed()['games']:
-            for language, copy in game['listing'].items():
+        # Pedido de 30/12: um molde único, uma frase do que a criança faz e sempre a mesma frase de preço.
+        price = {'pt-BR': 'Fases 1 a 3 grátis. Compra única libera as fases 4 a 10.', 'en-US': 'Stages 1–3 free. One-time purchase unlocks stages 4–10.', 'es-ES': 'Fases 1 a 3 gratis. Una compra única desbloquea las fases 4 a 10.'}
+        for language, sentence in price.items():
+            actions = []
+            for game in self.feed()['games']:
+                copy = game['listing'][language]
                 self.assertNotIn(copy['title'], copy['description'])
-                self.assertNotIn('Tico e Lili', copy['description'])
+                self.assertNotRegex(copy['description'], 'Tico (e|and|y) Lili')
                 self.assertLessEqual(len(copy['description']), 110)
-                for part in purchase[language]:
-                    self.assertIn(part, copy['description'])
+                self.assertTrue(copy['description'].endswith('. ' + sentence))
+                action = copy['description'].removesuffix(' ' + sentence)
+                self.assertEqual(action.count('.'), 1, action)
+                self.assertLessEqual(len(action), 60)
+                actions.append(len(action))
+            self.assertLessEqual(max(actions) - min(actions), 10, language)
 
     def test_offers_match_mar_identity_and_brasil_legal_page(self):
         feed = self.feed()

@@ -13,24 +13,24 @@ const homeContent = {
     pageTitle: "Documentos legais | Tico e Lili: Cristal Arco-Íris"
   },
   "en-US": {
-    title: "Tico e Lili: Cristal Arco-Íris",
+    title: "Tico and Lili: Rainbow Crystal",
     intro: "Find the game's legal documents.",
     privacyTitle: "Privacy Policy",
     privacyDetail: "How the game handles data and preferences.",
     termsTitle: "Terms of Use",
     termsDetail: "Rules for using and purchasing the full game.",
     support: "Support contact:",
-    pageTitle: "Legal documents | Tico e Lili: Cristal Arco-Íris"
+    pageTitle: "Legal documents | Tico and Lili: Rainbow Crystal"
   },
   "es-ES": {
-    title: "Tico e Lili: Cristal Arco-Íris",
+    title: "Tico y Lili: Cristal Arcoíris",
     intro: "Encuentra los documentos legales del juego.",
     privacyTitle: "Política de Privacidad",
     privacyDetail: "Cómo el juego trata los datos y las preferencias.",
     termsTitle: "Términos de Uso",
     termsDetail: "Reglas de uso y compra del juego completo.",
     support: "Contacto de soporte:",
-    pageTitle: "Documentos legales | Tico e Lili: Cristal Arco-Íris"
+    pageTitle: "Documentos legales | Tico y Lili: Cristal Arcoíris"
   }
 };
 
@@ -80,6 +80,8 @@ function renderLegalDocument(language) {
   const documentContent = document.querySelector("#document-content");
   if (!content || !documentContent) return;
 
+  const brandLink = document.querySelector(".brand-link");
+  if (brandLink) brandLink.textContent = homeContent[language].title;
   setText("back-link", content.back);
   setText("related-document", legalRoot.dataset.document === "privacy_policy"
     ? homeContent[language].termsTitle : homeContent[language].privacyTitle);
@@ -101,7 +103,7 @@ function renderLegalDocument(language) {
       documentContent.appendChild(paragraph);
     });
   });
-  document.title = `${content.title} | Tico e Lili: Cristal Arco-Íris`;
+  document.title = `${content.title} | ${homeContent[language].title}`;
 }
 
 async function loadLegalDocument(language) {
