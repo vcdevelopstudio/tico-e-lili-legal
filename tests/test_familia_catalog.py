@@ -18,6 +18,7 @@ PREFIX = 'https://vcdevelopstudio.github.io/tico-e-lili-legal/'
 BRASIL = 'com.engvcdevelop.ticoelilibrasil'
 CRISTAL = 'com.engvcdevelop.ticoelili.cristalarcoiris'
 MAR = 'com.engvcdevelop.ticoelilimar'
+FOLCLORE = 'com.engvcdevelop.ticoelili.folclore'
 
 
 def refresh_module():
@@ -33,12 +34,11 @@ class FamiliaCatalogTest(unittest.TestCase):
         self.assertLessEqual(len(raw), 65536)
         return json.loads(raw)
 
-    def test_offers_cristal_fauna_flora_and_mar_in_production_with_purchase_disclosure(self):
+    def test_offers_cristal_brasil_mar_and_folclore_in_production_with_purchase_disclosure(self):
         feed = self.feed()
         self.assertEqual(feed['schema_version'], 1)
         self.assertIs(type(feed['revision']), int)
-        self.assertEqual([g['package_id'] for g in feed['games']], [CRISTAL, BRASIL, MAR])
-        self.assertNotIn('com.engvcdevelop.ticoelili.folclore', {g['package_id'] for g in feed['games']})
+        self.assertEqual([g['package_id'] for g in feed['games']], [CRISTAL, BRASIL, MAR, FOLCLORE])
         for game in feed['games']:
             self.assertIs(game['enabled'], True)
             self.assertEqual(game['release_state'], 'production')
@@ -79,10 +79,28 @@ class FamiliaCatalogTest(unittest.TestCase):
         self.assertEqual(names, [
             {'pt-BR': 'Tico e Lili: Cristal Arco-Íris', 'en-US': 'Tico and Lili: Rainbow Crystal', 'es-ES': 'Tico y Lili: Cristal Arcoíris'},
             {'pt-BR': 'Tico e Lili: Animais do Brasil', 'en-US': 'Tico and Lili: Brazil Animals', 'es-ES': 'Tico y Lili: Fauna de Brasil'},
-            {'pt-BR': 'Tico e Lili: Animais do Mar', 'en-US': 'Tico and Lili: Ocean Animals', 'es-ES': 'Tico y Lili: Animales del Mar'}])
+            {'pt-BR': 'Tico e Lili: Animais do Mar', 'en-US': 'Tico and Lili: Ocean Animals', 'es-ES': 'Tico y Lili: Animales del Mar'},
+            {'pt-BR': 'Tico e Lili: Folclore', 'en-US': 'Tico and Lili: Folklore', 'es-ES': 'Tico y Lili: Folclore'}])
         policy = (ROOT / 'fauna-flora-brasil/privacy-policy.html').read_text(encoding='utf-8')
         self.assertIn('As fases 1 a 3 são gratuitas', policy)
         self.assertIn('fases 4 a 10', policy)
+
+    def test_strict_clients_accept_every_item(self):
+        # Brasil and Mar drop the whole list when one item is invalid.
+        for version in ('v1', 'v2'):
+            feed = json.loads((ROOT / f'catalogo/familia/{version}/jogos.json').read_bytes())
+            self.assertEqual(set(feed), {'schema_version', 'revision', 'valid_until', 'games'})
+            for key in ('id', 'package_id'):
+                values = [game[key] for game in feed['games']]
+                self.assertEqual(len(values), len(set(values)))
+            for game in feed['games']:
+                self.assertEqual(set(game), {'id', 'package_id', 'enabled', 'release_state', 'listing',
+                                             'icon_url', 'icon_sha256', 'has_in_app_purchases'})
+                self.assertRegex(game['id'], r'^[a-zA-Z0-9_-]{1,40}$')
+                self.assertRegex(game['icon_sha256'], r'^[a-f0-9]{64}$')
+                for copy in game['listing'].values():
+                    self.assertEqual(set(copy), {'title', 'description'})
+                    self.assertNotRegex(copy['title'] + copy['description'], r'[\[\]<>\x00-\x1f]')
 
     def test_every_offer_is_a_public_family_package(self):
         for game in self.feed()['games']:

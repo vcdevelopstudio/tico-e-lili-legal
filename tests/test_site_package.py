@@ -15,11 +15,11 @@ class PackageTest(unittest.TestCase):
             output = Path(temporary) / 'site'
             module.build(output)
             files = {p.relative_to(output).as_posix() for p in output.rglob('*') if p.is_file()}
-            self.assertEqual(len(files), 74)  # +7 por jogo: seis páginas e o CSS (Profissões, Dinossauros); +1 ícone do Mar; +1 lista v2
+            self.assertEqual(len(files), 75)  # +7 por jogo: seis páginas e o CSS (Profissões, Dinossauros); +1 ícone do Mar; +1 lista v2; +1 ícone do Folclore
             self.assertFalse(any(p.startswith(('tasks/', 'docs/', 'tests/', 'scripts/', '.github/')) for p in files))
             self.assertEqual({p for p in files if p.endswith(('.png', '.py', '.jpg'))},
                              {'catalogo/v1/icons/cristal-arco-iris-v2.png', 'catalogo/v1/icons/fauna-flora-brasil-v1.png',
-                              'catalogo/v1/icons/misterios-do-mar-v1.png'})
+                              'catalogo/v1/icons/misterios-do-mar-v1.png', 'catalogo/v1/icons/encantos-do-folclore-v1.png'})
             self.assertIn('catalogo/familia/v1/jogos.json', files)
             self.assertIn('catalogo/familia/v2/jogos.json', files)
             self.assertIn('catalogo/v1/jogos.json', files)
